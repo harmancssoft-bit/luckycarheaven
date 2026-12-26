@@ -9,6 +9,7 @@ import { Reflector } from 'three/addons/objects/Reflector.js';
 const LIB = 'https://cdn.jsdelivr.net/npm/three@0.170.0/';
 const MODELS = 'https://raw.githubusercontent.com/mrdoob/three.js/r170/examples/models/gltf/';
 const END = 10.3;
+const SPEED = 1.3;   // how fast the welcome film runs
 
 const $ = id => document.getElementById(id);
 const clamp = v => v < 0 ? 0 : v > 1 ? 1 : v;
@@ -255,7 +256,7 @@ let clock = 0, last = 0, quality = 1, slow = 0, limit = 0;
 function tick(now) {
   const dt = last ? (now - last) / 1000 : 0;
   last = now;
-  clock += Math.min(dt, 1 / 12);
+  clock += Math.min(dt, 1 / 12) * SPEED;
   // a weak phone gets a slightly softer picture and keeps the motion fluid
   slow = dt > 1 / 24 ? slow + 1 : Math.max(0, slow - 1);
   if (slow > 14 && quality > .7) { quality -= .2; slow = 0; size(); }
