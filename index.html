@@ -199,7 +199,6 @@ address{font-size:1.1rem;font-weight:500}
 #brand .tagline{font-weight:400}
 #fx{position:relative}
 #sweep{position:absolute;top:18%;bottom:18%;width:120px;margin-left:-60px;opacity:0;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(255,40,65,.95),transparent);filter:blur(7px)}
-footer .mark{width:120px;margin:0 auto 6px}
 </style>
 <noscript><style>#intro{display:none}.reveal{opacity:1;transform:none}#fx{width:100%;height:100%}
 #loading{position:absolute;left:0;right:0;top:48%;text-align:center;font:300 1.1rem Jost,sans-serif;letter-spacing:.6em;padding-left:.6em;color:#ff2b3d;animation:pulse 1.2s ease-in-out infinite alternate}
@@ -207,7 +206,6 @@ footer .mark{width:120px;margin:0 auto 6px}
 @keyframes pulse{from{opacity:.25}to{opacity:1}}
 #brandline{color:#aab0bd;font-size:clamp(.62rem,2.6vw,.95rem);letter-spacing:.26em;text-transform:uppercase;opacity:0}
 #sweep{position:absolute;top:18%;bottom:18%;width:120px;margin-left:-60px;opacity:0;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(255,40,65,.95),transparent);filter:blur(7px)}
-footer .mark{width:120px;margin:0 auto 6px}
 </style></noscript>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
@@ -354,11 +352,9 @@ footer .mark{width:120px;margin:0 auto 6px}
 </main>
 
 <footer>
-  <img class="mark" src="favicon.svg" alt="Car Heaven logo"><strong>Car Heaven</strong>
+  <strong>Car Heaven</strong>
   Lucky Car Heaven &middot; Detailing Studio &amp; Accessories<br>
   <small>3D car in the welcome: &ldquo;Ferrari 458 Italia&rdquo; by vicent091036, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></small><br>
-  <button type="button" id="replay">Replay welcome</button>
-  <a id="admin" hidden target="_blank" rel="noopener">Owner: add photos</a>
 </footer>
 
 <nav class="bar" aria-label="Contact">
@@ -417,7 +413,6 @@ footer .mark{width:120px;margin:0 auto 6px}
   }
   $('skip').onclick=close;
   $('sound').onclick=function(){play();roar()};
-  $('replay').onclick=function(){scrollTo(0,0);play()};
   /* Every visit and every refresh begins with the welcome, from the top of the page. */
   if('scrollRestoration' in history)history.scrollRestoration='manual';
   if(location.hash)history.replaceState(null,'',location.pathname+location.search);
@@ -456,8 +451,6 @@ footer .mark{width:120px;margin:0 auto 6px}
   var m=location.hostname.match(/^(.+)\.github\.io$/);
   if(m){
     var owner=m[1],repo=location.pathname.split('/')[1]||location.hostname;
-    var admin=document.getElementById('admin');
-    admin.href='https://github.com/'+owner+'/'+repo+'/upload/gh-pages/photos';admin.hidden=false;
     fetch('https://api.github.com/repos/'+owner+'/'+repo+'/contents/photos?ref=gh-pages')
       .then(function(r){return r.ok?r.json():[]})
       .then(function(files){
