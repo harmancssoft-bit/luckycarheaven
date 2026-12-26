@@ -197,14 +197,16 @@ address{font-size:1.1rem;font-weight:500}
 #brand .tagline{font-weight:400}
 #fx{position:relative}
 #sweep{position:absolute;top:12%;bottom:12%;left:0;width:200px;margin-left:-100px;opacity:0;pointer-events:none;will-change:transform;background:radial-gradient(50% 50% at 50% 50%,rgba(255,60,80,.95),rgba(255,30,55,.45) 40%,transparent)}
+.promise{max-width:36ch;margin:-6px 0 20px;padding:12px 16px;border-left:3px solid var(--yellow);background:rgba(200,16,46,.06);border-radius:0 12px 12px 0;font-size:1rem}
+.promise b{display:block;color:var(--yellow);font-size:1.12rem}
+.reviews{position:relative;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.reviews .dots{position:absolute;left:64px;right:64px;bottom:26px;display:flex;justify-content:center;align-items:center}
+.dots i{cursor:pointer}
+.arrow{position:absolute;bottom:10px;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--white);font:400 1.5rem/1 sans-serif;cursor:pointer}
+.arrow.prev{left:14px}
+.arrow.next{right:14px}
 </style>
-<noscript><style>#intro{display:none}.reveal{opacity:1;transform:none}#fx{width:100%;height:100%}
-#loading{position:absolute;left:0;right:0;top:48%;text-align:center;font:300 1.1rem Jost,sans-serif;letter-spacing:.6em;padding-left:.6em;color:#ff2b3d;animation:pulse 1.2s ease-in-out infinite alternate}
-#loading[hidden]{display:none}
-@keyframes pulse{from{opacity:.25}to{opacity:1}}
-#brandline{color:#aab0bd;font-size:clamp(.62rem,2.6vw,.95rem);letter-spacing:.26em;text-transform:uppercase;opacity:0}
-#sweep{position:absolute;top:12%;bottom:12%;left:0;width:200px;margin-left:-100px;opacity:0;pointer-events:none;will-change:transform;background:radial-gradient(50% 50% at 50% 50%,rgba(255,60,80,.95),rgba(255,30,55,.45) 40%,transparent)}
-</style></noscript>
+<noscript><style>#intro{display:none}.reveal{opacity:1;transform:none}</style></noscript>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <link rel="preload" href="https://raw.githubusercontent.com/mrdoob/three.js/r170/examples/models/gltf/ferrari.glb" as="fetch" crossorigin>
@@ -231,6 +233,7 @@ address{font-size:1.1rem;font-weight:500}
   <div class="intro-text">
     <h1>Accessories<br>your car <em>deserves.</em></h1>
     <p class="tag">Professionally fitted for 25+ years. Get everything, as per your pocket.</p>
+    <p class="promise"><b>We deal in quality.</b> Genuine brands, with proper guarantee and warranty.</p>
     <div class="facts"><div><b>25+</b><span>Years</span></div><div><b>7</b><span>Days open</span></div><div><b>10&ndash;8:30</b><span>Timings</span></div></div>
   </div>
 </header>
@@ -310,9 +313,9 @@ address{font-size:1.1rem;font-weight:500}
       <figure class="quote">&#9733;&#9733;&#9733;&#9733;&#9733;<p>&ldquo;Love what they do with affordable price&rdquo;</p><span>Love Labana &middot; Google review</span></figure>
       <figure class="quote">&#9733;&#9733;&#9733;&#9733;&#9733;<p>&ldquo;Had an excellent experience with Lucky Car Heaven! The staff was professional, courteous, and very helpful throughout&hellip;&rdquo;</p><span>Hemant Verma &middot; Google review</span></figure>
       <figure class="quote">&#9733;&#9733;&#9733;&#9733;&#9733;<p>&ldquo;Had a great experience with Lucky Car Heaven. They have a wide range of car accessories with excellent quality and&hellip;&rdquo;</p><span>Deepanshu Chopra &middot; Google review</span></figure>
-      <figure class="quote">&#9733;&#9733;&#9733;&#9733;&#9733;<p>&ldquo;Babee ik number. Kaate he zehar, raat nu chandanaa. Fulll&rdquo;</p><span>Prabhjot Singh &middot; Google review</span></figure>
+      <figure class="quote">&#9733;&#9733;&#9733;&#9733;&#9733;<p>&ldquo;Great Work!! A regular customer from 20 years! Must recommended! Best work in Genuine Price.&rdquo;</p><span>Arnav Sachdeva &middot; Google review</span></figure>
       <figure class="quote">&#9733;&#9733;&#9733;&#9733;&#9733;<p>&ldquo;Excellent experience on car heavan plz visit&rdquo;</p><span>Dipanshu Dhiman &middot; Google review</span></figure>
-  </div><div class="dots" id="dots"></div></div>
+  </div><div class="dots" id="dots"></div><button type="button" class="arrow prev" id="prev" aria-label="Previous review">&#8249;</button><button type="button" class="arrow next" id="next" aria-label="Next review">&#8250;</button></div>
 </section>
 
 <section aria-labelledby="how">
@@ -368,7 +371,7 @@ address{font-size:1.1rem;font-weight:500}
     heroTimer=setTimeout(function(){
       var pl=v.play();
       if(pl)pl.then(function(){box.classList.add('live')},function(){});else box.classList.add('live');
-    },5000);
+    },3000);
   }
   var intro=document.getElementById('intro'),timers=[],audio,raf=0;
   var reduce=false;
@@ -397,8 +400,17 @@ address{font-size:1.1rem;font-weight:500}
 
   var track=document.getElementById('track'),dots=document.getElementById('dots'),q=0,total=track.children.length;
   for(var i=0;i<total;i++)dots.appendChild(document.createElement('i'));
-  function show(n){q=n%total;track.style.transform='translateX(-'+q*100+'%)';[].forEach.call(dots.children,function(d,k){d.className=k===q?'on':''})}
-  show(0);if(!reduce)setInterval(function(){show(q+1)},4500);
+  var held=0,startX=null,dx=0;
+  function show(n){q=(n+total)%total;track.style.transform='translateX(-'+q*100+'%)';[].forEach.call(dots.children,function(d,k){d.className=k===q?'on':''})}
+  function go(n){held=Date.now()+9000;show(n)}
+  show(0);if(!reduce)setInterval(function(){if(startX===null&&Date.now()>held)show(q+1)},4500);
+  $('prev').onclick=function(){go(q-1)};$('next').onclick=function(){go(q+1)};
+  [].forEach.call(dots.children,function(d,k){d.onclick=function(){go(k)}});
+  var box=track.parentNode;
+  box.addEventListener('pointerdown',function(e){if(e.target.closest('button,.dots'))return;startX=e.clientX;dx=0;track.style.transition='none';box.setPointerCapture(e.pointerId)});
+  box.addEventListener('pointermove',function(e){if(startX===null)return;dx=e.clientX-startX;track.style.transform='translateX(calc(-'+q*100+'% + '+dx+'px))'});
+  function drop(){if(startX===null)return;startX=null;track.style.transition='';go(q+(dx<-40?1:dx>40?-1:0))}
+  box.addEventListener('pointerup',drop);box.addEventListener('pointercancel',drop);
   /* Reels move along by themselves until the visitor touches or plays one. */
   var reels=document.getElementById('reels'),pausedUntil=0,onScreen=false,r=0;
   function load(f){if(!f.src)f.src=f.getAttribute('data-src')}
