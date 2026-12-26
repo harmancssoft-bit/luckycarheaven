@@ -40,7 +40,8 @@ h2 em,h1 em{font-style:normal;font-weight:600;color:var(--yellow)}
 @keyframes rollup{to{transform:translateY(-101%)}}
 @keyframes fade{to{opacity:0}}
 .stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
-#fx{position:absolute;inset:0;width:100%;height:100%}
+#fx,#smoke{position:absolute;inset:0;width:100%;height:100%}
+#smoke{pointer-events:none}
 #logo{position:relative;width:min(96vw,860px);height:auto;max-width:none;overflow:visible}
 #hello,#since{position:absolute;left:0;right:0;text-align:center;font-family:var(--head);text-transform:uppercase;opacity:0;padding:0 12px}
 #hello{bottom:calc(50% + min(22vw,190px));font-weight:300;font-size:clamp(1.1rem,5vw,1.6rem);letter-spacing:.55em;padding-left:.55em}
@@ -176,7 +177,14 @@ address{font-size:1.1rem;font-weight:500}
 @media(min-width:900px){.media{border-color:var(--line)}.intro-text{margin:0}}
 .media::after{height:8%}
 .intro-text{margin-top:6px}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+.card.wide.alt{background:#111827;border-color:#111827}
+.card.wide.plain{background:var(--slate);border-color:var(--line);color:var(--white)}
+.card.wide.plain p{color:var(--muted)}
+.card.wide.plain svg{stroke:var(--yellow)}
+.reel{flex:0 0 340px;max-width:92vw}
+.reel iframe{min-width:326px;overflow:hidden}
+#hello{font-size:clamp(.95rem,4.4vw,1.5rem);letter-spacing:.24em;padding-left:.24em;white-space:nowrap}
+#since{letter-spacing:.18em}
 </style>
 <noscript><style>#intro{display:none}.reveal{opacity:1;transform:none}</style></noscript>
 </head>
@@ -205,15 +213,13 @@ address{font-size:1.1rem;font-weight:500}
       </g>
       <g id="car">
         <path id="beam" d="M156 346 L-330 270 L-330 450 Z" fill="url(#beamL)" opacity="0"/>
-        <path id="shape" fill-rule="evenodd" fill="#dfe4ee"/>
-        <g id="wheels">
-          <g transform="translate(314,378)"><circle r="58" fill="#05070f" stroke="#dfe4ee" stroke-width="7"/><g class="spin"><path d="M0-40V40M-40 0H40M-28-28L28 28M28-28L-28 28" stroke="#aab2c4" stroke-width="9"/><circle r="10" fill="#f5c518"/></g></g>
-          <g transform="translate(812,378)"><circle r="58" fill="#05070f" stroke="#dfe4ee" stroke-width="7"/><g class="spin"><path d="M0-40V40M-40 0H40M-28-28L28 28M28-28L-28 28" stroke="#aab2c4" stroke-width="9"/><circle r="10" fill="#f5c518"/></g></g>
-        </g>
+        <path id="shape" fill-rule="evenodd" fill="#f5c518" fill-opacity="0" stroke="#f5c518" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" pathLength="1000" stroke-dasharray="1000" stroke-dashoffset="1000"/>
+        <g id="wheels"><g transform="translate(314,378)"><circle r="62" fill="#08090c" stroke="#2c3038" stroke-width="10"/><path d="M14-42A44 44 0 0142-14L28-9A30 30 0 009-28z" fill="#c8102e"/><g class="spin"><circle r="47" fill="none" stroke="#cfd5df" stroke-width="7"/><g fill="#cfd5df"><path d="M-6-8L-4-44H4L6-8z" transform="rotate(0)"/><path d="M-6-8L-4-44H4L6-8z" transform="rotate(72)"/><path d="M-6-8L-4-44H4L6-8z" transform="rotate(144)"/><path d="M-6-8L-4-44H4L6-8z" transform="rotate(216)"/><path d="M-6-8L-4-44H4L6-8z" transform="rotate(288)"/></g><circle r="13" fill="#f5c518"/></g></g><g transform="translate(812,378)"><circle r="62" fill="#08090c" stroke="#2c3038" stroke-width="10"/><path d="M14-42A44 44 0 0142-14L28-9A30 30 0 009-28z" fill="#c8102e"/><g class="spin"><circle r="47" fill="none" stroke="#cfd5df" stroke-width="7"/><g fill="#cfd5df"><path d="M-6-8L-4-44H4L6-8z" transform="rotate(0)"/><path d="M-6-8L-4-44H4L6-8z" transform="rotate(72)"/><path d="M-6-8L-4-44H4L6-8z" transform="rotate(144)"/><path d="M-6-8L-4-44H4L6-8z" transform="rotate(216)"/><path d="M-6-8L-4-44H4L6-8z" transform="rotate(288)"/></g><circle r="13" fill="#f5c518"/></g></g></g>
         <path id="tail" d="M912 296 L934 300 L933 330 L914 326 Z" fill="#ff3b30"/>
       </g>
       <g clip-path="url(#boardClip)"><rect id="glint" x="-300" y="60" width="220" height="520" fill="url(#shine)" transform="skewX(-18)" opacity="0"/></g>
     </svg>
+    <canvas id="smoke"></canvas>
   </div>
   <div class="intro-ui">
     <button type="button" id="sound">&#128266; Replay with engine sound</button>
@@ -236,25 +242,25 @@ address{font-size:1.1rem;font-weight:500}
 <main>
 <div class="wrap">
 <div class="badges">
-  <div class="reveal"><svg viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-4 8-8 9-4-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg><p><b>Authorised dealer</b><span>JBL &middot; Blaupunkt</span></p></div>
+  <div class="reveal"><svg viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-4 8-8 9-4-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg><p><b>Authorised dealer</b><span>JBL &middot; Blaupunkt &middot; CP Plus</span></p></div>
   <div class="reveal"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 21l5-3 5 3-1.5-7"/></svg><p><b>Justdial awarded</b><span>Best accessories shop</span></p></div>
 </div>
 </div>
 
-<div class="ticker" aria-hidden="true"><div><span>Seat covers</span><span>&#10022;</span><span>Footsteps</span><span>&#10022;</span><span>JBL damping</span><span>&#10022;</span><span>Android stereos</span><span>&#10022;</span><span>Lights</span><span>&#10022;</span><span>Dashcams</span><span>&#10022;</span><span>Ambient lighting</span><span>&#10022;</span><span>Mats</span><span>&#10022;</span><span>Blaupunkt PPF</span><span>&#10022;</span><span>Coating</span><span>&#10022;</span><span>Seat covers</span><span>&#10022;</span><span>Footsteps</span><span>&#10022;</span><span>JBL damping</span><span>&#10022;</span><span>Android stereos</span><span>&#10022;</span><span>Lights</span><span>&#10022;</span><span>Dashcams</span><span>&#10022;</span><span>Ambient lighting</span><span>&#10022;</span><span>Mats</span><span>&#10022;</span><span>Blaupunkt PPF</span><span>&#10022;</span><span>Coating</span><span>&#10022;</span></div></div>
+<div class="ticker" aria-hidden="true"><div><span>Android players</span><span>&#10022;</span><span>Seat covers</span><span>&#10022;</span><span>Nakamichi</span><span>&#10022;</span><span>JBL damping</span><span>&#10022;</span><span>DD Audio</span><span>&#10022;</span><span>CP Plus dashcams</span><span>&#10022;</span><span>Footsteps</span><span>&#10022;</span><span>Lights</span><span>&#10022;</span><span>Blaupunkt PPF</span><span>&#10022;</span><span>Coating</span><span>&#10022;</span><span>Android players</span><span>&#10022;</span><span>Seat covers</span><span>&#10022;</span><span>Nakamichi</span><span>&#10022;</span><span>JBL damping</span><span>&#10022;</span><span>DD Audio</span><span>&#10022;</span><span>CP Plus dashcams</span><span>&#10022;</span><span>Footsteps</span><span>&#10022;</span><span>Lights</span><span>&#10022;</span><span>Blaupunkt PPF</span><span>&#10022;</span><span>Coating</span><span>&#10022;</span></div></div>
 
 <div class="wrap">
 <section aria-labelledby="work">
   <p class="kicker">Our main work</p>
   <h2 id="work">Car <em>accessories</em></h2>
   <div class="grid">
-    <div class="card wide reveal"><svg viewBox="0 0 24 24"><path d="M7 3h6l1 11H8z"/><path d="M6 14h11l2 4H8a2 2 0 01-2-2zM9 18v3M17 18v3"/></svg><h3>Seat covers &amp; mats</h3><p>Pick your material and colour in person.</p></div>
-    <div class="card reveal"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9v6l5-3z"/></svg><h3>Stereos &amp; speakers</h3><p>Android screens and better sound.</p></div>
-    <div class="card reveal"><svg viewBox="0 0 24 24"><path d="M3 12h2M7 8v8M11 4v16M15 8v8M19 10v4"/></svg><h3>JBL damping</h3><p>A quieter cabin and cleaner bass.</p></div>
+    <div class="card wide reveal"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9v6l5-3z"/></svg><h3>Android players &amp; audio</h3><p>myTVS Android, Oncord+ and Nakamichi.</p></div>
+    <div class="card wide alt reveal"><svg viewBox="0 0 24 24"><path d="M7 3h6l1 11H8z"/><path d="M6 14h11l2 4H8a2 2 0 01-2-2zM9 18v3M17 18v3"/></svg><h3>Seat covers &amp; mats</h3><p>Pick your material and colour in person.</p></div>
+    <div class="card reveal"><svg viewBox="0 0 24 24"><path d="M3 12h2M7 8v8M11 4v16M15 8v8M19 10v4"/></svg><h3>Sound damping</h3><p>JBL, DD Audio and many more.</p></div>
+    <div class="card reveal"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8 7l1.5-3h5L16 7"/></svg><h3>Dashcams &amp; sensors</h3><p>Authorised CP Plus dashcam dealer.</p></div>
     <div class="card reveal"><svg viewBox="0 0 24 24"><path d="M9 6a6 6 0 000 12h2V6z"/><path d="M15 8l6-2M15 12h6M15 16l6 2"/></svg><h3>Lights &amp; ambient</h3><p>Projectors, fog lamps and cabin glow.</p></div>
-    <div class="card reveal"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8 7l1.5-3h5L16 7"/></svg><h3>Dashcams &amp; sensors</h3><p>Record the road, park with confidence.</p></div>
     <div class="card reveal"><svg viewBox="0 0 24 24"><path d="M3 15h18M5 15l2 4h10l2-4M7 11h10"/></svg><h3>Footsteps</h3><p>OEM-style side steps with a factory finish.</p></div>
-    <div class="card reveal"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><h3>Anything else</h3><p>Ask for it. Chances are we have it.</p></div>
+    <div class="card wide plain reveal"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><h3>And many more</h3><p>Ask for it. Chances are we have it.</p></div>
   </div>
 </section>
 
@@ -262,16 +268,16 @@ address{font-size:1.1rem;font-weight:500}
   <p class="kicker">From our Instagram</p>
   <h2 id="pics">See the <em>work</em></h2>
   <div class="reels" id="reels">
-      <article class="reel"><b>Footstep fitting</b><iframe loading="lazy" title="Footstep fitting reel" src="https://www.instagram.com/reel/DbH6wT7T2nA/embed/" allowfullscreen></iframe></article>
-      <article class="reel"><b>Borophene coating</b><iframe loading="lazy" title="Borophene coating reel" src="https://www.instagram.com/reel/DaIizNyyXU1/embed/" allowfullscreen></iframe></article>
-      <article class="reel"><b>Front &amp; rear dashcam</b><iframe loading="lazy" title="Front &amp; rear dashcam reel" src="https://www.instagram.com/reel/Db2RBuovMjh/embed/" allowfullscreen></iframe></article>
-      <article class="reel"><b>Ambient lighting</b><iframe loading="lazy" title="Ambient lighting reel" src="https://www.instagram.com/reel/Db7mwCpq2gn/embed/" allowfullscreen></iframe></article>
-      <article class="reel"><b>Headlight upgrade</b><iframe loading="lazy" title="Headlight upgrade reel" src="https://www.instagram.com/reel/DeqgxGVh_C1/embed/" allowfullscreen></iframe></article>
-      <article class="reel"><b>Seat covers</b><iframe loading="lazy" title="Seat covers reel" src="https://www.instagram.com/reel/Db9_fohvOcB/embed/" allowfullscreen></iframe></article>
-      <article class="reel"><b>4K dashcam</b><iframe loading="lazy" title="4K dashcam reel" src="https://www.instagram.com/reel/DcQA_F6Pq2G/embed/" allowfullscreen></iframe></article>
-      <article class="reel"><b>Projector lights</b><iframe loading="lazy" title="Projector lights reel" src="https://www.instagram.com/reel/Df3wmcwhOOH/embed/" allowfullscreen></iframe></article>
-      <article class="reel"><b>Graphene coating</b><iframe loading="lazy" title="Graphene coating reel" src="https://www.instagram.com/reel/DetFkOcB5DM/embed/" allowfullscreen></iframe></article>
-      <article class="reel"><b>Ceramic coating</b><iframe loading="lazy" title="Ceramic coating reel" src="https://www.instagram.com/reel/Dbr95SKP-Pf/embed/" allowfullscreen></iframe></article>
+      <article class="reel"><b>Footstep fitting</b><iframe scrolling="no" title="Footstep fitting reel" data-src="https://www.instagram.com/reel/DbH6wT7T2nA/embed/" allowfullscreen></iframe></article>
+      <article class="reel"><b>Borophene coating</b><iframe scrolling="no" title="Borophene coating reel" data-src="https://www.instagram.com/reel/DaIizNyyXU1/embed/" allowfullscreen></iframe></article>
+      <article class="reel"><b>Front &amp; rear dashcam</b><iframe scrolling="no" title="Front &amp; rear dashcam reel" data-src="https://www.instagram.com/reel/Db2RBuovMjh/embed/" allowfullscreen></iframe></article>
+      <article class="reel"><b>Ambient lighting</b><iframe scrolling="no" title="Ambient lighting reel" data-src="https://www.instagram.com/reel/Db7mwCpq2gn/embed/" allowfullscreen></iframe></article>
+      <article class="reel"><b>Headlight upgrade</b><iframe scrolling="no" title="Headlight upgrade reel" data-src="https://www.instagram.com/reel/DeqgxGVh_C1/embed/" allowfullscreen></iframe></article>
+      <article class="reel"><b>Seat covers</b><iframe scrolling="no" title="Seat covers reel" data-src="https://www.instagram.com/reel/Db9_fohvOcB/embed/" allowfullscreen></iframe></article>
+      <article class="reel"><b>4K dashcam</b><iframe scrolling="no" title="4K dashcam reel" data-src="https://www.instagram.com/reel/DcQA_F6Pq2G/embed/" allowfullscreen></iframe></article>
+      <article class="reel"><b>Projector lights</b><iframe scrolling="no" title="Projector lights reel" data-src="https://www.instagram.com/reel/Df3wmcwhOOH/embed/" allowfullscreen></iframe></article>
+      <article class="reel"><b>Graphene coating</b><iframe scrolling="no" title="Graphene coating reel" data-src="https://www.instagram.com/reel/DetFkOcB5DM/embed/" allowfullscreen></iframe></article>
+      <article class="reel"><b>Ceramic coating</b><iframe scrolling="no" title="Ceramic coating reel" data-src="https://www.instagram.com/reel/Dbr95SKP-Pf/embed/" allowfullscreen></iframe></article>
   </div>
   <div class="stack"><a class="btn line" href="https://www.instagram.com/lucky_carheaven/" target="_blank" rel="noopener">More on @lucky_carheaven</a></div>
   <div id="gallery-section" hidden><h2 style="margin-top:40px">Shop <em>photos</em></h2><div class="gallery" id="gallery"></div></div>
@@ -298,7 +304,7 @@ address{font-size:1.1rem;font-weight:500}
 
 <div class="wrap">
 <section aria-label="Experience">
-  <div class="stats reveal"><div><b>25+</b><span>Years of work</span></div><div><b>4.8</b><span>33 Google reviews</span></div><div><b>4.7</b><span>80 Justdial ratings</span></div></div>
+  <div class="stats reveal"><div><b>25+</b><span>Years of work</span></div><div><b>4.7&#9733;</b><span>Average rating</span></div><div><b>113</b><span>Reviews on Google &amp; Justdial</span></div></div>
 </section>
 
 <section aria-labelledby="love">
@@ -367,10 +373,10 @@ address{font-size:1.1rem;font-weight:500}
     heroTimer=setTimeout(function(){
       var pl=v.play();
       if(pl)pl.then(function(){box.classList.add('live')},function(){});else box.classList.add('live');
-    },2500);
+    },5000);
   }
   var intro=document.getElementById('intro'),timers=[],audio,raf=0;
-  var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var reduce=false;
   function $(id){return document.getElementById(id)}
 
   /* Two drawings with the same number of points, so the car can reshape into the signboard outline. */
@@ -384,48 +390,76 @@ address{font-size:1.1rem;font-weight:500}
   function out3(k){return 1-Math.pow(1-k,3)}
   function inOut(k){return k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2}
 
-  var canvas=$('fx'),ctx=canvas.getContext('2d'),sparks=[],W=0,H=0,burst=false;
-  function size(){var d=window.devicePixelRatio||1;W=innerWidth;H=innerHeight;canvas.width=W*d;canvas.height=H*d;ctx.setTransform(d,0,0,d,0,0)}
-  /* Where a point of the drawing is on screen. */
+  var canvas=$('fx'),ctx=canvas.getContext('2d'),top2=$('smoke'),sm=top2.getContext('2d'),sparks=[],W=0,H=0,burst=false;
+  function size(){var d=Math.min(window.devicePixelRatio||1,2);W=innerWidth;H=innerHeight;[[canvas,ctx],[top2,sm]].forEach(function(c){c[0].width=W*d;c[0].height=H*d;c[1].setTransform(d,0,0,d,0,0)})}
   function screen(x,y){var r=$('logo').getBoundingClientRect(),k=r.width/1460;return[r.left+(x-40)*k,r.top+(y-70)*k]}
+  var puff=document.createElement('canvas');puff.width=puff.height=128;
+  (function(){var c=puff.getContext('2d'),g=c.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(222,224,230,.9)');g.addColorStop(.55,'rgba(190,194,204,.45)');g.addColorStop(1,'rgba(170,175,188,0)');c.fillStyle=g;c.fillRect(0,0,128,128)})();
+  function rnd(i){var v=Math.sin(i*127.1+311.7)*43758.5453;return v-Math.floor(v)}
+  var COLOURS=['#ff2a4d','#4d7cff','#f5c518','#ffffff','#8a5cff'];
 
   function frame(t,dt){
-    ctx.clearRect(0,0,W,H);
-    document.getElementById('hello').style.opacity=step(t,3.3,4.1);
-    document.getElementById('since').style.opacity=step(t,4.5,5.2);
+    ctx.clearRect(0,0,W,H);sm.clearRect(0,0,W,H);
+    var big=1-inOut(step(t,3.0,4.0)),k=1+.5*big,tx=227*big;
+    var mid=screen(0,330)[1],road=screen(0,300+142*k)[1],unit=Math.max(W,420)/420;
     var glow=ctx.createRadialGradient(W/2,H/2,10,W/2,H/2,Math.max(W,H)*.6);
-    glow.addColorStop(0,'rgba(245,197,24,'+(.05+.14*step(t,2.6,3.8))+')');glow.addColorStop(1,'rgba(245,197,24,0)');
+    glow.addColorStop(0,'rgba(245,197,24,'+(.03+.15*step(t,3.4,4.6))+')');glow.addColorStop(1,'rgba(245,197,24,0)');
     ctx.fillStyle=glow;ctx.fillRect(0,0,W,H);
-    /* road and speed lines */
-    var fast=1-step(t,1.6,2.3),road=screen(0,438)[1],fade=1-step(t,2.9,3.5);
-    if(fade>0){
-      ctx.globalAlpha=fade*.6;ctx.fillStyle='#f5c518';ctx.fillRect(0,road,W,2);
-      ctx.fillStyle='#4a4e58';for(var x=-80+(t*900*(0.15+fast))%80;x<W;x+=80)ctx.fillRect(x,road+16,40,4);
-      ctx.strokeStyle='#fff';ctx.lineWidth=1.5;
-      for(var i=0;i<26;i++){var y=road-170+((i*47)%190),len=40+(i*31)%110,px=((i*173+t*(700+(i%5)*260))%(W+400))-200;
-        ctx.globalAlpha=fade*fast*.5;ctx.beginPath();ctx.moveTo(px,y);ctx.lineTo(px+len,y);ctx.stroke()}
-    }
-    /* sparks as the car turns into the sign */
-    if(t>2.7&&!burst){burst=true;for(var n=0;n<150;n++){var j=Math.floor(Math.random()*(B.length/2))*2,pt=screen(B[j],B[j+1]),a=Math.random()*6.28,v=30+Math.random()*210;sparks.push({x:pt[0],y:pt[1],vx:Math.cos(a)*v,vy:Math.sin(a)*v-40,life:.6+Math.random()*1.2})}}
-    sparks.forEach(function(q){q.life-=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=140*dt;if(q.life>0){ctx.globalAlpha=clamp(q.life);ctx.fillStyle=q.life>.8?'#fff':'#f5c518';ctx.fillRect(q.x,q.y,2.4,2.4)}});
-    ctx.globalAlpha=1;
 
-    var drive=out3(step(t,.35,2.0)),m=inOut(step(t,2.45,3.55));
-    var dx=(1-drive)*2100,squat=Math.sin(step(t,1.7,2.4)*Math.PI)*-3.5;
-    $('car').setAttribute('transform','translate('+dx.toFixed(1)+' 0) rotate('+squat.toFixed(2)+' 560 400)');
-    $('shape').setAttribute('d',morph(m));
-    $('shape').setAttribute('fill',mix([223,228,238],[245,197,24],m));
-    $('wheels').setAttribute('opacity',1-step(t,2.45,2.95));
-    $('tail').setAttribute('opacity',1-step(t,2.45,2.8));
-    var flash=t>1.9&&t<2.45?(Math.sin((t-1.9)*26)>0?1:.1):(t<=1.9?.55:0);
-    $('beam').setAttribute('opacity',flash);
-    var roll=(-(1-drive)*2100*1.7)%360;
-    [].forEach.call(document.querySelectorAll('.spin'),function(el){el.setAttribute('transform','rotate('+roll.toFixed(1)+')')});
-    $('boardG').setAttribute('opacity',out3(step(t,3.1,3.8)));
-    $('wipeRect').setAttribute('width',1560*inOut(step(t,3.4,4.5)));
-    $('onkar').setAttribute('opacity',step(t,4.2,4.8));
-    var g=step(t,4.55,5.35);
-    $('glint').setAttribute('x',-300+2100*g);$('glint').setAttribute('opacity',g>0&&g<1?1:0);
+    /* speed light streaks */
+    var power=step(t,0,.6)*(1-.82*step(t,2.8,4.2));
+    ctx.globalCompositeOperation='lighter';ctx.lineCap='round';
+    for(var i=0;i<60;i++){
+      var y=mid+(rnd(i)-.5)*(rnd(i+9)>.8?H*.75:230),len=(60+rnd(i+1)*240)*unit,speed=(500+rnd(i+2)*1500)*unit;
+      var x=W+len-((rnd(i+3)*(W+len*2)+t*speed)%(W+len*2)),g=ctx.createLinearGradient(x,0,x+len,0),col=COLOURS[i%COLOURS.length];
+      g.addColorStop(0,col);g.addColorStop(1,'rgba(0,0,0,0)');
+      ctx.globalAlpha=power*(.25+rnd(i+4)*.55);ctx.strokeStyle=g;ctx.lineWidth=.8+rnd(i+5)*2.6;
+      ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+len,y);ctx.stroke();
+    }
+    ctx.globalCompositeOperation='source-over';
+    var line=step(t,.2,1.2)*(1-step(t,3.2,3.8));
+    ctx.globalAlpha=line*.55;ctx.fillStyle='#8d94a5';ctx.fillRect(0,road,W,2);ctx.globalAlpha=1;
+
+    /* the car draws itself, then becomes the signboard outline */
+    var m=inOut(step(t,3.0,4.0)),fill=step(t,3.2,3.9),wheels=step(t,1.3,1.8)*(1-step(t,3.1,3.6));
+    var shake=t>2.3&&t<3.2?Math.sin(t*95)*3:0;
+    $('car').setAttribute('transform','translate('+(543+tx+(1-out3(step(t,0,1.9)))*260+shake).toFixed(1)+' 300) scale('+k.toFixed(3)+') translate(-543 -300)');
+    var shape=$('shape');
+    shape.setAttribute('d',morph(m));
+    shape.setAttribute('stroke-dashoffset',1000*(1-inOut(step(t,.25,1.9))));
+    shape.setAttribute('stroke-dasharray',t<3?'1000':'none');
+    shape.setAttribute('fill-opacity',fill);
+    shape.setAttribute('stroke-opacity',1-fill);
+    $('wheels').setAttribute('opacity',wheels);
+    $('tail').setAttribute('opacity',step(t,1.7,2)*(1-step(t,3,3.3)));
+    $('beam').setAttribute('opacity',t>1.7&&t<2.4?(Math.sin((t-1.7)*24)>0?.9:.15):(t>=2.4&&t<3?.5:0));
+    var turn=(t*220+Math.pow(Math.max(0,t-2),2)*1400)%360;
+    [].forEach.call(document.querySelectorAll('.spin'),function(el){el.setAttribute('transform','rotate(-'+turn.toFixed(1)+')')});
+
+    /* tyre smoke from the burnout covers the screen, then clears */
+    var clear=1-step(t,3.7,5.2);
+    if(t>2.1&&clear>0){
+      var o=screen(543+tx+269*k,300+125*k);
+      for(var j=0;j<130;j++){
+        var age=t-(2.1+rnd(j)*1.2);if(age<=0)continue;
+        var grow=1-Math.exp(-age*1.9),wide=j%3===0?-1:1;
+        var px=o[0]+wide*grow*rnd(j+11)*W*(wide<0?.95:.6),py=o[1]+grow*(rnd(j+23)-.62)*330*unit-age*26;
+        var r=(18+grow*(70+rnd(j+31)*150))*Math.min(unit,2);
+        sm.globalAlpha=Math.min(1,age*3)*clear*(.08+rnd(j+41)*.16);
+        sm.drawImage(puff,px-r,py-r,r*2,r*2);
+      }
+      sm.globalAlpha=1;
+    }
+
+    var hello=$('hello'),stage=t<1.6?0:t<3.3?1:2;
+    hello.textContent=['Audio \u00b7 Seat covers','Dashcams \u00b7 Coating','Welcome to'][stage];
+    hello.style.opacity=stage===0?step(t,.3,.8)*(1-step(t,1.35,1.6)):stage===1?step(t,1.6,1.95)*(1-step(t,3,3.3)):step(t,4.3,4.9);
+    $('since').style.opacity=step(t,5.3,5.9);
+    $('boardG').setAttribute('opacity',out3(step(t,3.7,4.4)));
+    $('wipeRect').setAttribute('width',1560*inOut(step(t,4.1,5.2)));
+    $('onkar').setAttribute('opacity',step(t,4.9,5.5));
+    var gl=step(t,5.5,6.4);
+    $('glint').setAttribute('x',-300+2100*gl);$('glint').setAttribute('opacity',gl>0&&gl<1?1:0);
   }
   function close(){
     timers.forEach(clearTimeout);cancelAnimationFrame(raf);intro.classList.add('open');document.body.classList.remove('locked');
@@ -443,7 +477,7 @@ address{font-size:1.1rem;font-weight:500}
       if(start===null)start=now;
       var t=(now-start)/1000,dt=Math.min(.05,t-last);last=t;
       frame(t,dt);
-      if(t<6.4)raf=requestAnimationFrame(tick);else close();
+      if(t<7.8)raf=requestAnimationFrame(tick);else close();
     });
   }
   addEventListener('resize',function(){if(!intro.hidden)size()});
@@ -484,16 +518,21 @@ address{font-size:1.1rem;font-weight:500}
   function show(n){q=n%total;track.style.transform='translateX(-'+q*100+'%)';[].forEach.call(dots.children,function(d,k){d.className=k===q?'on':''})}
   show(0);if(!reduce)setInterval(function(){show(q+1)},4500);
   /* Reels move along by themselves until the visitor touches or plays one. */
-  var reels=document.getElementById('reels'),touched=false,onScreen=false,r=0;
-  function stop(){touched=true}
-  reels.addEventListener('pointerdown',stop);reels.addEventListener('touchstart',stop,{passive:true});reels.addEventListener('wheel',stop,{passive:true});
-  addEventListener('blur',function(){if(document.activeElement&&document.activeElement.tagName==='IFRAME')stop()});
-  if('IntersectionObserver' in window)new IntersectionObserver(function(e){onScreen=e[0].isIntersecting},{threshold:.4}).observe(reels);
-  if(!reduce)setInterval(function(){
-    if(touched||!onScreen)return;r=(r+1)%reels.children.length;
+  var reels=document.getElementById('reels'),pausedUntil=0,onScreen=false,r=0;
+  function load(f){if(!f.src)f.src=f.getAttribute('data-src')}
+  var frames=reels.querySelectorAll('iframe');
+  if('IntersectionObserver' in window){
+    var near=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){load(e.target);near.unobserve(e.target)}})},{rootMargin:'200px 350px'});
+    [].forEach.call(frames,function(f){near.observe(f)});
+    new IntersectionObserver(function(e){onScreen=e[0].isIntersecting},{threshold:.3}).observe(reels);
+  }else{[].forEach.call(frames,load);onScreen=true}
+  function pause(ms){pausedUntil=Date.now()+(ms||10000)}
+  ['pointerdown','touchstart','wheel'].forEach(function(n){reels.addEventListener(n,function(){pause()},{passive:true})});
+  addEventListener('blur',function(){if(document.activeElement&&document.activeElement.tagName==='IFRAME')pause(60000)});
+  setInterval(function(){
+    if(!onScreen||Date.now()<pausedUntil)return;r=(r+1)%reels.children.length;
     var c=reels.children[r];reels.scrollTo({left:c.offsetLeft-reels.offsetLeft-(reels.clientWidth-c.clientWidth)/2,behavior:'smooth'});
-  },5000);
-
+  },4000);
 
   var items=document.querySelectorAll('.reveal');
   if('IntersectionObserver' in window){
