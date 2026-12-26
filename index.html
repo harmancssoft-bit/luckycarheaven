@@ -366,8 +366,8 @@ footer a{display:inline-block;padding:10px 8px}
   if(m){
     var owner=m[1],repo=location.pathname.split('/')[1]||location.hostname;
     var admin=document.getElementById('admin');
-    admin.href='https://github.com/'+owner+'/'+repo+'/upload/main/photos';admin.hidden=false;
-    fetch('https://api.github.com/repos/'+owner+'/'+repo+'/contents/photos')
+    admin.href='https://github.com/'+owner+'/'+repo+'/upload/gh-pages/photos';admin.hidden=false;
+    fetch('https://api.github.com/repos/'+owner+'/'+repo+'/contents/photos?ref=gh-pages')
       .then(function(r){return r.ok?r.json():[]})
       .then(function(files){
         var pics=files.filter(function(f){return /\.(jpe?g|png|webp)$/i.test(f.name)});
