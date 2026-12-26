@@ -8,7 +8,7 @@ import { Reflector } from 'three/addons/objects/Reflector.js';
 
 const LIB = 'https://cdn.jsdelivr.net/npm/three@0.170.0/';
 const MODELS = 'https://raw.githubusercontent.com/mrdoob/three.js/r170/examples/models/gltf/';
-const END = 10.4;
+const END = 10.6;
 
 const $ = id => document.getElementById(id);
 const clamp = v => v < 0 ? 0 : v > 1 ? 1 : v;
@@ -21,13 +21,13 @@ const canvas = $('fx');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1;
-const BG = 0x0a0b0e;
+const BG = 0x070506;
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(BG);
 
 // a photo studio to reflect in the paint: dark room, long soft boxes
 const studio = new THREE.Scene();
-studio.background = new THREE.Color(0x15171c);
+studio.background = new THREE.Color(0x140c0e);
 function softbox(w, h, x, y, z, power) {
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(power, power, power), side: THREE.DoubleSide }));
   m.position.set(x, y, z); m.lookAt(0, 0, 0); studio.add(m);
@@ -38,11 +38,12 @@ softbox(14, .35, 0, .7, 7, 1.2);
 softbox(2, 5, -8, 2, 1, 2.6);
 softbox(2, 5, 8, 2, -1, 2.2);
 softbox(10, 1, 0, 3, -7, 2);
+softbox(6, 1.2, -6, 1.2, -4, 1.4);
 scene.environment = new THREE.PMREMGenerator(renderer).fromScene(studio, .02).texture;
 const camera = new THREE.PerspectiveCamera(22, 1, .1, 300);
 
 const key = new THREE.DirectionalLight(0xfff4e0, 1.6); key.position.set(3, 5, 6); scene.add(key);
-const rim = new THREE.DirectionalLight(0x8fb4ff, 2.4); rim.position.set(-6, 3, -5); scene.add(rim);
+const rim = new THREE.DirectionalLight(0xff2233, 3); rim.position.set(-6, 3, -5); scene.add(rim);
 
 function glowTexture(inner, outer) {
   const c = document.createElement('canvas'); c.width = c.height = 256;
@@ -60,7 +61,7 @@ const mirror = new Reflector(new THREE.PlaneGeometry(90, 60), { textureWidth: 10
 mirror.rotation.x = -Math.PI / 2; mirror.position.y = -.02; scene.add(mirror);
 const veil = new THREE.Mesh(new THREE.PlaneGeometry(90, 60), new THREE.MeshBasicMaterial({ color: BG, transparent: true, opacity: .8, depthWrite: false }));
 veil.rotation.x = -Math.PI / 2; veil.position.y = -.01; scene.add(veil);
-scene.add(floorDisc(11, 7, glowTexture('rgba(150,165,205,.2)', 'rgba(120,135,170,.07)'), -.005));
+scene.add(floorDisc(11, 7, glowTexture('rgba(225,20,45,.3)', 'rgba(160,0,25,.1)'), -.005));
 scene.fog = new THREE.Fog(BG, 30, 70);
 
 // smoke with a torn, cloudy edge instead of a smooth ball
@@ -83,6 +84,37 @@ const puffs = Array.from({ length: 150 }, () => {
 });
 
 const car = new THREE.Group(); scene.add(car);
+// a line of light: bright in the middle, fading at both ends
+function streakTexture() {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 32;
+  const x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 256, 0);
+  g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.7, 'rgba(255,255,255,1)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+  x.fillStyle = g;
+  for (let y = 0; y < 16; y++) { x.globalAlpha = Math.pow(1 - y / 16, 2.4); x.fillRect(0, 16 + y, 256, 1); x.fillRect(0, 16 - y, 256, 1); }
+  return new THREE.CanvasTexture(c);
+}
+const lineMap = streakTexture();
+const light = (color, map) => ({ map, color, transparent: true, depthWrite: false, opacity: 0, blending: THREE.AdditiveBlending, toneMapped: false, fog: false, side: THREE.DoubleSide });
+const STREAKS = 110, SPAN = 70;
+const streaks = Array.from({ length: STREAKS }, (_, i) => {
+  const color = rnd(i + 2) < .16 ? 0xffffff : rnd(i + 2) < .55 ? 0xff1a2e : 0xa60018;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial(light(color, lineMap)));
+  const front = i % 11 === 0;
+  m.position.set(0, front ? .03 + rnd(i + 3) * .25 : .05 + Math.pow(rnd(i + 3), 1.6) * 6, front ? 2 + rnd(i + 4) * 2 : -3 - rnd(i + 4) * 20);
+  m.userData = { x: rnd(i + 5) * SPAN, len: 3 + rnd(i + 6) * 11, h: .03 + rnd(i + 7) * .13, speed: 30 + rnd(i + 8) * 34, a: front ? .35 : .35 + rnd(i + 9) * .65 };
+  scene.add(m); return m;
+});
+const glareMap = glowTexture('rgba(255,255,255,1)', 'rgba(255,255,255,.18)');
+const sprite = (color, x, y, z) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ ...light(color, glareMap), depthTest: false })); s.position.set(x, y, z); return s; };
+const heads = [-.74, .74].map(x => sprite(0xf4f7ff, x, .66, -1.95));
+const tails = [-.7, .7].map(x => sprite(0xff1020, x, .84, 2.12));
+const trails = [-.7, .7].map(x => {
+  const g = new THREE.Group(), m = new THREE.Mesh(new THREE.PlaneGeometry(1, .16), new THREE.MeshBasicMaterial(light(0xff1428, lineMap)));
+  m.rotation.y = Math.PI / 2;       // lies along the car, pointing backwards
+  g.add(m); g.position.set(x, .84, 0); return g;
+});
+car.add(...heads, ...tails, ...trails);
+
 let wheels = [], ready = false, raf = 0, done = null, started = 0, camDistance = 12;
 
 const draco = new DRACOLoader().setDecoderPath(LIB + 'examples/jsm/libs/draco/gltf/');
@@ -90,7 +122,7 @@ const loader = new GLTFLoader().setDRACOLoader(draco);
 
 loader.load(MODELS + 'ferrari.glb', gltf => {
   const model = gltf.scene.children[0];
-  const paint = new THREE.MeshPhysicalMaterial({ color: 0xf0a800, metalness: .38, roughness: .32, clearcoat: 1, clearcoatRoughness: .015, envMapIntensity: 1.15 });
+  const paint = new THREE.MeshPhysicalMaterial({ color: 0xc00414, metalness: .42, roughness: .3, clearcoat: 1, clearcoatRoughness: .015, envMapIntensity: 1.15 });
   const chrome = new THREE.MeshStandardMaterial({ color: 0x4a4e57, metalness: 1, roughness: .2 });
   const glass = new THREE.MeshPhysicalMaterial({ color: 0x05070a, metalness: .2, roughness: .02, clearcoat: 1, envMapIntensity: 1.6 });
   const cabin = new THREE.MeshStandardMaterial({ color: 0x14151a, roughness: .6 });
@@ -121,32 +153,68 @@ function size() {
 // half the width of what the camera sees at the car
 const edge = () => camDistance * Math.tan(THREE.MathUtils.degToRad(11)) * camera.aspect + 3.2;
 
-function frame(t) {
-  camera.position.set(0, .5 + camDistance * .052, camDistance);
-  camera.lookAt(0, .45, 0);
-  scene.fog.near = camDistance + 8; scene.fog.far = camDistance + 45;
+// the way back: out of the dark at the far left, sweeping in until it faces you
+const curve = new THREE.CubicBezierCurve3(new THREE.Vector3(-22, 0, -13), new THREE.Vector3(-11, 0, -17),
+  new THREE.Vector3(-2.4, 0, -6), new THREE.Vector3(0, 0, 0));
+const turn = a => Math.atan2(Math.sin(a), Math.cos(a));
 
-  let x = 0, yaw = -Math.PI / 2 - .5, spin = 0, pitch = 0, shake = 0;
-  if (t < 4.6) {                       // standing, wheels spinning, then away to the right
-    const go = step(t, 3.0, 4.3);
-    x = go * go * go * edge() * 1.25;
+function frame(t) {
+  let x = 0, z = 0, yaw = -Math.PI / 2 - .5, spin = 0, pitch = 0, shake = 0, trail = 0;
+  let camX = 0, camY = .5 + camDistance * .052, camZ = camDistance, lookX = 0;
+  if (t < 4.5) {                       // standing, wheels spinning, then launching to the right
+    const go = step(t, 3.0, 4.35), far = edge() * 2.1;
+    x = Math.pow(go, 2.4) * far;
     yaw = -Math.PI / 2 - .5 * (1 - step(t, 3.0, 3.6));
     spin = 3 * t + Math.pow(Math.min(t, 3), 3) * 1.6 + Math.max(0, t - 3) * 46;
     shake = step(t, .8, 1.6) * (1 - go) * Math.sin(t * 85) * .012;
-    pitch = Math.sin(step(t, 3.0, 3.9) * Math.PI) * .045;
-  } else {                             // back in from the left, easing to a stop
-    const arrive = out3(step(t, 4.6, 6.3));
-    x = -(1 - arrive) * edge() * 1.15;
-    yaw = -Math.PI / 2 - .12;
-    spin = arrive * edge() * 3.2;
-    pitch = -Math.sin(step(t, 5.7, 6.5) * Math.PI) * .028;
+    pitch = Math.sin(step(t, 3.0, 3.9) * Math.PI) * .05;
+    trail = step(t, 3.15, 3.8);
+    const chase = Math.sin(step(t, 3.0, 4.5) * Math.PI);   // the camera tries to keep up
+    camX = chase * 2.4; lookX = chase * 2.9; camY -= chase * .25;
+  } else {
+    const k = step(t, 4.5, 7.0), u = 1 - Math.pow(1 - k, 2.6);
+    const at = curve.getPoint(u), dir = curve.getTangent(Math.min(u, .999));
+    x = at.x; z = at.z;
+    yaw = turn(Math.atan2(-dir.x, -dir.z));                // nose follows the road
+    spin = u * 70;
+    pitch = -Math.sin(step(t, 6.2, 7.2) * Math.PI) * .035; // dips as it brakes
+    trail = (1 - step(t, 5.6, 6.8)) * .7;
+    camY -= .35 * inOut(step(t, 5.2, 7.2));                // camera sinks low for the last pose
+    camZ -= camDistance * .27 * inOut(step(t, 6.0, 7.6));
   }
-  car.position.set(x + shake, 0, 0);
+  camera.position.set(camX, camY, camZ);
+  camera.lookAt(lookX, .45, 0);
+  scene.fog.near = camDistance + 8; scene.fog.far = camDistance + 45;
+
+  car.position.set(x + shake, 0, z);
   car.rotation.set(0, yaw, 0);
-  car.children.forEach(c => { c.rotation.x = c.isMesh ? -Math.PI / 2 : pitch; });
+  car.children.forEach(c => { if (!c.isSprite) c.rotation.x = c.isMesh ? -Math.PI / 2 : pitch; });
   wheels.forEach(w => { w.rotation.x = -spin; });
 
-  const clear = 1 - step(t, 3.9, 5.3);
+  const rush = step(t, 3.0, 3.6) * (1 - step(t, 6.0, 7.1));
+  streaks.forEach(s => {
+    const d = s.userData;
+    s.visible = rush > 0;
+    s.position.x = SPAN / 2 - ((d.x + (t - 3) * d.speed) % SPAN);
+    s.scale.set(d.len * (.3 + rush), d.h, 1);
+    s.material.opacity = rush * d.a;
+  });
+  trails.forEach(g => {
+    const len = .2 + trail * 5;
+    g.children[0].scale.x = len;
+    g.children[0].material.opacity = trail;
+    g.position.z = 2.1 + len / 2;
+  });
+  const towards = clamp(-Math.cos(yaw));                   // 1 when the nose points at you
+  const flash = step(t, 6.6, 6.95) * (1 - step(t, 7.05, 7.6) * .55);
+  heads.forEach(h => {
+    const power = towards * (.35 + flash) * step(t, 4.6, 5.0);
+    h.material.opacity = Math.min(1, power);
+    h.scale.set(.25 + power * .85, .14 + power * .3, 1);
+  });
+  tails.forEach(s => { s.material.opacity = clamp(Math.cos(yaw) + .55 + trail * .5) * .8; s.scale.set(.55, .35, 1); });
+
+  const clear = 1 - step(t, 3.7, 4.75);
   puffs.forEach((p, i) => {
     const born = .9 + rnd(i) * 2.5, age = t - born;
     if (age <= 0 || clear <= 0) { p.visible = false; return; }
@@ -162,7 +230,7 @@ function frame(t) {
   renderer.render(scene, camera);
 
   // the car changes into the logo behind a sweep of light
-  const wipe = inOut(step(t, 6.35, 7.35)), pc = wipe * 100;
+  const wipe = inOut(step(t, 7.45, 8.4)), pc = wipe * 100;
   canvas.style.clipPath = 'inset(0 0 0 ' + pc + '%)';
   canvas.style.opacity = step(t, 0, .5);
   const brand = $('brand');
@@ -173,10 +241,8 @@ function frame(t) {
   sweep.style.left = pc + '%';
   $('board').style.opacity = wipe;
   const show = (el, k) => { if (el) el.style.opacity = k; };
-  show(document.querySelector('#brand .lucky'), step(t, 6.9, 7.4));
-  document.querySelectorAll('#brand tspan').forEach((el, i) => show(el, step(t, 7.1 + i * .08, 7.45 + i * .08)));
-  show(document.querySelector('#brand .tagline'), step(t, 8.1, 8.6));
-  show(document.querySelector('#brand .onkar'), step(t, 8.3, 8.9));
+  document.querySelectorAll('#brand tspan').forEach((el, i) => show(el, step(t, 8.1 + i * .08, 8.45 + i * .08)));
+  show(document.querySelector('#brand .tagline'), step(t, 9.0, 9.5));
 }
 
 function tick(now) {

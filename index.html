@@ -186,11 +186,11 @@ address{font-size:1.1rem;font-weight:500}
 #hello{font-size:clamp(.95rem,4.4vw,1.5rem);letter-spacing:.24em;padding-left:.24em;white-space:nowrap}
 #since{letter-spacing:.18em}
 #fx{width:100%;height:100%}
-#loading{position:absolute;left:0;right:0;top:48%;text-align:center;font:300 1.1rem Jost,sans-serif;letter-spacing:.6em;padding-left:.6em;color:#f5c518;animation:pulse 1.2s ease-in-out infinite alternate}
+#loading{position:absolute;left:0;right:0;top:48%;text-align:center;font:300 1.1rem Jost,sans-serif;letter-spacing:.6em;padding-left:.6em;color:#ff2b3d;animation:pulse 1.2s ease-in-out infinite alternate}
 #loading[hidden]{display:none}
 @keyframes pulse{from{opacity:.25}to{opacity:1}}
 #brandline{color:#aab0bd;font-size:clamp(.62rem,2.6vw,.95rem);letter-spacing:.26em;text-transform:uppercase;opacity:0}
-#board{position:absolute;inset:0;opacity:0;background:radial-gradient(120% 70% at 50% 45%,#59606d,#3b404a 55%,#24272e)}
+#board{position:absolute;inset:0;opacity:0;background:radial-gradient(90% 55% at 50% 48%,#3a0710,#160306 55%,#070506)}
 #brand{position:absolute;left:0;right:0;top:50%;transform:translateY(-52%);visibility:hidden}
 #brand svg{width:min(97vw,1100px);height:auto;margin:0 auto;overflow:visible}
 #brand .mark{filter:drop-shadow(0 14px 10px rgba(0,0,0,.45))}
@@ -198,15 +198,15 @@ address{font-size:1.1rem;font-weight:500}
 #brand tspan,#brand .lucky,#brand .onkar,#brand .tagline{opacity:0}
 #brand .tagline{font-weight:400}
 #fx{position:relative}
-#sweep{position:absolute;top:18%;bottom:18%;width:120px;margin-left:-60px;opacity:0;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(255,226,130,.9),transparent);filter:blur(7px)}
+#sweep{position:absolute;top:18%;bottom:18%;width:120px;margin-left:-60px;opacity:0;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(255,40,65,.95),transparent);filter:blur(7px)}
 footer .mark{width:120px;margin:0 auto 6px}
 </style>
 <noscript><style>#intro{display:none}.reveal{opacity:1;transform:none}#fx{width:100%;height:100%}
-#loading{position:absolute;left:0;right:0;top:48%;text-align:center;font:300 1.1rem Jost,sans-serif;letter-spacing:.6em;padding-left:.6em;color:#f5c518;animation:pulse 1.2s ease-in-out infinite alternate}
+#loading{position:absolute;left:0;right:0;top:48%;text-align:center;font:300 1.1rem Jost,sans-serif;letter-spacing:.6em;padding-left:.6em;color:#ff2b3d;animation:pulse 1.2s ease-in-out infinite alternate}
 #loading[hidden]{display:none}
 @keyframes pulse{from{opacity:.25}to{opacity:1}}
 #brandline{color:#aab0bd;font-size:clamp(.62rem,2.6vw,.95rem);letter-spacing:.26em;text-transform:uppercase;opacity:0}
-#sweep{position:absolute;top:18%;bottom:18%;width:120px;margin-left:-60px;opacity:0;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(255,226,130,.9),transparent);filter:blur(7px)}
+#sweep{position:absolute;top:18%;bottom:18%;width:120px;margin-left:-60px;opacity:0;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(255,40,65,.95),transparent);filter:blur(7px)}
 footer .mark{width:120px;margin:0 auto 6px}
 </style></noscript>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -222,7 +222,7 @@ footer .mark{width:120px;margin:0 auto 6px}
     <canvas id="fx" role="img" aria-label="A sports car spins its wheels, drives away and returns as the Car Heaven logo"></canvas>
     <p id="loading">CAR HEAVEN</p>
     <div id="board"></div>
-    <div id="brand"><svg viewBox="60 240 2340 610"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd92a"/><stop offset=".55" stop-color="#f3bd05"/><stop offset="1" stop-color="#cf9a00"/></linearGradient></defs><path class="mark" fill="url(#g)" fill-rule="evenodd" d="M168,632 L165,548 C168,528 185,521 230,512 C290,488 330,481 420,478 C520,475 600,462 665,449 C735,418 800,384 895,376 C990,369 1100,392 1190,424 C1250,430 1320,441 1372,443 C1450,436 1520,414 1600,411 C1622,411 1632,418 1627,428 C1615,448 1596,475 1587,494 C1592,515 1601,532 1598,556 C1597,568 1550,572 1547,556 C1546,520 1535,496 1512,481 C1440,471 1360,468 1300,470 C1230,473 1150,480 1112,488 C1060,505 1015,520 940,524 C860,525 780,514 700,512 C600,507 520,498 450,497 C370,499 300,514 238,545 L295,544 C292,572 268,590 241,590 L236,575 C222,569 208,575 208,590 L208,602 C225,618 300,612 390,604 L388,618 C310,632 230,638 172,640 Z M668,470 C740,442 800,408 890,403 C980,399 1085,414 1165,434 C1115,448 1080,470 1032,488 C970,493 900,491 850,488 C775,484 715,478 668,470 Z M168,652 C235,646 300,637 392,630 C378,652 330,664 262,668 C225,672 190,678 172,676 C162,672 160,657 168,652 Z"/><g font-family="Jost,'Century Gothic','Segoe UI',sans-serif"><text class="lucky" x="108" y="410" font-size="125" font-weight="400" textLength="408" lengthAdjust="spacing" fill="#f4f5f7">LUCKY</text><text class="onkar" x="1274" y="372" font-size="100" text-anchor="middle" fill="#f4f5f7">&#x0A74;</text><text class="word" x="424" y="746" font-size="292" font-weight="300" textLength="1932" lengthAdjust="spacing" fill="#f4f5f7"><tspan>C</tspan><tspan>A</tspan><tspan>R</tspan><tspan> </tspan><tspan>H</tspan><tspan>E</tspan><tspan>A</tspan><tspan>V</tspan><tspan>E</tspan><tspan>N</tspan></text><text class="tagline" x="812" y="812" font-size="66" textLength="792" lengthAdjust="spacingAndGlyphs" fill="#e4e6ea">Detailing Studio &amp; Accessories</text></g></svg></div>
+    <div id="brand"><svg viewBox="110 340 2300 530"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff2b3d"/><stop offset=".55" stop-color="#dc0a22"/><stop offset="1" stop-color="#97000f"/></linearGradient></defs><path class="mark" fill="url(#g)" fill-rule="evenodd" d="M168,632 L165,548 C168,528 185,521 230,512 C290,488 330,481 420,478 C520,475 600,462 665,449 C735,418 800,384 895,376 C990,369 1100,392 1190,424 C1250,430 1320,441 1372,443 C1450,436 1520,414 1600,411 C1622,411 1632,418 1627,428 C1615,448 1596,475 1587,494 C1592,515 1601,532 1598,556 C1597,568 1550,572 1547,556 C1546,520 1535,496 1512,481 C1440,471 1360,468 1300,470 C1230,473 1150,480 1112,488 C1060,505 1015,520 940,524 C860,525 780,514 700,512 C600,507 520,498 450,497 C370,499 300,514 238,545 L295,544 C292,572 268,590 241,590 L236,575 C222,569 208,575 208,590 L208,602 C225,618 300,612 390,604 L388,618 C310,632 230,638 172,640 Z M668,470 C740,442 800,408 890,403 C980,399 1085,414 1165,434 C1115,448 1080,470 1032,488 C970,493 900,491 850,488 C775,484 715,478 668,470 Z M168,652 C235,646 300,637 392,630 C378,652 330,664 262,668 C225,672 190,678 172,676 C162,672 160,657 168,652 Z"/><g font-family="Jost,'Century Gothic','Segoe UI',sans-serif"><text class="word" x="424" y="746" font-size="292" font-weight="300" textLength="1932" lengthAdjust="spacing" fill="#f4f5f7"><tspan>C</tspan><tspan>A</tspan><tspan>R</tspan><tspan> </tspan><tspan>H</tspan><tspan>E</tspan><tspan>A</tspan><tspan>V</tspan><tspan>E</tspan><tspan>N</tspan></text><text class="tagline" x="812" y="812" font-size="66" textLength="792" lengthAdjust="spacingAndGlyphs" fill="#e4e6ea">Detailing Studio &amp; Accessories</text></g></svg></div>
     <div id="sweep"></div>
   </div>
   <div class="intro-ui">
