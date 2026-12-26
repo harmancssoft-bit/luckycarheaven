@@ -8,7 +8,7 @@ import { Reflector } from 'three/addons/objects/Reflector.js';
 
 const LIB = 'https://cdn.jsdelivr.net/npm/three@0.170.0/';
 const MODELS = 'https://raw.githubusercontent.com/mrdoob/three.js/r170/examples/models/gltf/';
-const END = 10.6;
+const END = 10.3;
 
 const $ = id => document.getElementById(id);
 const clamp = v => v < 0 ? 0 : v > 1 ? 1 : v;
@@ -57,7 +57,7 @@ function floorDisc(w, d, texture, y) {
   m.rotation.x = -Math.PI / 2; m.position.y = y; return m;
 }
 // glossy showroom floor: a mirror, dimmed by a dark sheet on top
-const mirror = new Reflector(new THREE.PlaneGeometry(90, 60), { textureWidth: 1024, textureHeight: 1024, color: 0x8a8f99 });
+const mirror = new Reflector(new THREE.PlaneGeometry(90, 60), { textureWidth: 512, textureHeight: 512, color: 0x8a8f99 });
 mirror.rotation.x = -Math.PI / 2; mirror.position.y = -.02; scene.add(mirror);
 const veil = new THREE.Mesh(new THREE.PlaneGeometry(90, 60), new THREE.MeshBasicMaterial({ color: BG, transparent: true, opacity: .8, depthWrite: false }));
 veil.rotation.x = -Math.PI / 2; veil.position.y = -.01; scene.add(veil);
@@ -78,7 +78,7 @@ function cloudTexture() {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 const smokeMap = cloudTexture();
-const puffs = Array.from({ length: 150 }, () => {
+const puffs = Array.from({ length: 90 }, () => {
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: smokeMap, transparent: true, depthWrite: false, opacity: 0, toneMapped: false }));
   scene.add(s); return s;
 });
@@ -115,7 +115,7 @@ const trails = [-.7, .7].map(x => {
 });
 car.add(...heads, ...tails, ...trails);
 
-let wheels = [], ready = false, raf = 0, done = null, started = 0, camDistance = 12;
+let wheels = [], ready = false, raf = 0, done = null, camDistance = 12;
 
 const draco = new DRACOLoader().setDecoderPath(LIB + 'examples/jsm/libs/draco/gltf/');
 const loader = new GLTFLoader().setDRACOLoader(draco);
@@ -139,7 +139,7 @@ loader.load(MODELS + 'ferrari.glb', gltf => {
 
 function size() {
   const w = innerWidth, h = innerHeight;
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 3));   // sharp on 4K and retina screens
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2, Math.sqrt(4e6 / (w * h))) * quality);   // sharp, but never more pixels than a phone can keep up with
   renderer.setSize(w, h, false);
   camera.aspect = w / h;
   const half = Math.tan(THREE.MathUtils.degToRad(11));
@@ -148,6 +148,12 @@ function size() {
   const tag = document.querySelector('#brand .tagline'), small = w < 600;   // readable on phones
   [['font-size', small ? 104 : 66], ['textLength', small ? 1500 : 792], ['x', small ? 640 : 812], ['y', small ? 842 : 812]]
     .forEach(([k, v]) => tag.setAttribute(k, v));
+}
+
+// wheels speed up gently and never turn so fast that they seem to run backwards
+function wheelAngle(t) {
+  const T = 2.5, k = Math.min(t / T, 1);
+  return 3 * t + 21 * (T * (k * k * k - k * k * k * k / 2) + Math.max(0, t - T));
 }
 
 // half the width of what the camera sees at the car
@@ -159,25 +165,24 @@ const curve = new THREE.CubicBezierCurve3(new THREE.Vector3(-22, 0, -13), new TH
 const turn = a => Math.atan2(Math.sin(a), Math.cos(a));
 
 function frame(t) {
-  let x = 0, z = 0, yaw = -Math.PI / 2 - .5, spin = 0, pitch = 0, shake = 0, trail = 0;
+  let x = 0, z = 0, yaw = -Math.PI / 2 - .5, spin = 0, pitch = 0, trail = 0;
   let camX = 0, camY = .5 + camDistance * .052, camZ = camDistance, lookX = 0;
   if (t < 4.5) {                       // standing, wheels spinning, then launching to the right
     const go = step(t, 3.0, 4.35), far = edge() * 2.1;
     x = Math.pow(go, 2.4) * far;
-    yaw = -Math.PI / 2 - .5 * (1 - step(t, 3.0, 3.6));
-    spin = 3 * t + Math.pow(Math.min(t, 3), 3) * 1.6 + Math.max(0, t - 3) * 46;
-    shake = step(t, .8, 1.6) * (1 - go) * Math.sin(t * 85) * .012;
-    pitch = Math.sin(step(t, 3.0, 3.9) * Math.PI) * .05;
+    yaw = -Math.PI / 2 - .5 * (1 - inOut(step(t, 3.0, 3.8)));
+    spin = wheelAngle(t);
+    pitch = Math.pow(Math.sin(step(t, 3.0, 4.0) * Math.PI), 2) * .04;
     trail = step(t, 3.15, 3.8);
-    const chase = Math.sin(step(t, 3.0, 4.5) * Math.PI);   // the camera tries to keep up
+    const chase = Math.pow(Math.sin(step(t, 3.0, 4.5) * Math.PI), 2);   // the camera tries to keep up
     camX = chase * 2.4; lookX = chase * 2.9; camY -= chase * .25;
   } else {
     const k = step(t, 4.5, 7.0), u = 1 - Math.pow(1 - k, 2.6);
-    const at = curve.getPoint(u), dir = curve.getTangent(Math.min(u, .999));
+    const at = curve.getPointAt(u), dir = curve.getTangentAt(Math.min(u, .999));
     x = at.x; z = at.z;
     yaw = turn(Math.atan2(-dir.x, -dir.z));                // nose follows the road
-    spin = u * 70;
-    pitch = -Math.sin(step(t, 6.2, 7.2) * Math.PI) * .035; // dips as it brakes
+    spin = u * 24;
+    pitch = -Math.pow(Math.sin(step(t, 6.2, 7.3) * Math.PI), 2) * .03; // dips as it brakes
     trail = (1 - step(t, 5.6, 6.8)) * .7;
     camY -= .35 * inOut(step(t, 5.2, 7.2));                // camera sinks low for the last pose
     camZ -= camDistance * .27 * inOut(step(t, 6.0, 7.6));
@@ -186,7 +191,7 @@ function frame(t) {
   camera.lookAt(lookX, .45, 0);
   scene.fog.near = camDistance + 8; scene.fog.far = camDistance + 45;
 
-  car.position.set(x + shake, 0, z);
+  car.position.set(x, 0, z);
   car.rotation.set(0, yaw, 0);
   car.children.forEach(c => { if (!c.isSprite) c.rotation.x = c.isMesh ? -Math.PI / 2 : pitch; });
   wheels.forEach(w => { w.rotation.x = -spin; });
@@ -224,10 +229,10 @@ function frame(t) {
     const s = .35 + grow * (1.1 + rnd(i + 17) * 2.1);
     p.scale.set(s, s, 1);
     p.material.rotation = rnd(i + 21) * 6.28 + age * .2;
-    p.material.opacity = Math.min(1, age * 3) * clear * (.09 + rnd(i + 25) * .2);
+    p.material.opacity = Math.min(1, age * 3) * clear * (.13 + rnd(i + 25) * .24);
   });
 
-  renderer.render(scene, camera);
+  if (t < 8.45) renderer.render(scene, camera);   // nothing to draw once the logo covers it
 
   // the car changes into the logo behind a sweep of light
   const wipe = inOut(step(t, 7.45, 8.4)), pc = wipe * 100;
@@ -238,30 +243,43 @@ function frame(t) {
   brand.style.clipPath = 'inset(-20% ' + (100 - pc) + '% -20% 0)';
   const sweep = $('sweep');
   sweep.style.opacity = wipe > 0 && wipe < 1 ? 1 : 0;
-  sweep.style.left = pc + '%';
+  sweep.style.transform = 'translate3d(' + pc / 100 * innerWidth + 'px,0,0)';
   $('board').style.opacity = wipe;
   const show = (el, k) => { if (el) el.style.opacity = k; };
   document.querySelectorAll('#brand tspan').forEach((el, i) => show(el, step(t, 8.1 + i * .08, 8.45 + i * .08)));
   show(document.querySelector('#brand .tagline'), step(t, 9.0, 9.5));
 }
 
+// time advances in small steps, so a busy moment slows the film instead of making the car jump
+let clock = 0, last = 0, quality = 1, slow = 0, limit = 0;
 function tick(now) {
-  if (!started) started = now;
-  const t = (now - started) / 1000;
-  frame(t);
-  if (t < END) raf = requestAnimationFrame(tick); else if (done) done();
+  const dt = last ? (now - last) / 1000 : 0;
+  last = now;
+  clock += Math.min(dt, 1 / 12);
+  // a weak phone gets a slightly softer picture and keeps the motion fluid
+  slow = dt > 1 / 24 ? slow + 1 : Math.max(0, slow - 1);
+  if (slow > 14 && quality > .7) { quality -= .2; slow = 0; size(); }
+  frame(clock);
+  if (clock < END) raf = requestAnimationFrame(tick); else if (done) done();
 }
 function begin() {
-  cancelAnimationFrame(raf); started = 0; size(); frame(0);
+  cancelAnimationFrame(raf); clock = 0; last = 0; size();
+  [3.6, 6.8, 2, 0].forEach(frame);        // build every effect before the film starts, so none of them stalls it
   $('loading').hidden = true;
+  clearTimeout(limit); limit = setTimeout(() => { if (done) done(); }, 16000);   // the site always opens, however slow the phone
   raf = requestAnimationFrame(tick);
+}
+// once the site is open the 3D engine is switched off, so the page scrolls freely
+function release() {
+  ready = false;
+  mirror.dispose(); renderer.dispose(); renderer.forceContextLoss();
 }
 
 addEventListener('resize', () => { if (ready && !$('intro').hidden) size(); });
 
 window.lchIntro = {
   play(finish) { done = finish; clearTimeout(this.wait); if (ready) begin(); else this.wait = setTimeout(() => { if (!ready && done) done(); }, 9000); },
-  stop() { cancelAnimationFrame(raf); clearTimeout(this.wait); done = null; },
+  stop() { cancelAnimationFrame(raf); clearTimeout(limit); clearTimeout(this.wait); done = null; setTimeout(release, 1000); },
   frame(t) { if (!ready) return false; cancelAnimationFrame(raf); $('loading').hidden = true; size(); frame(t); return true; }
 };
 if (window.lchWaiting) window.lchIntro.play(window.lchWaiting);
