@@ -1,0 +1,37 @@
+{
+  "siteUrl": "https://luckycarheaven.vercel.app",
+  "name": "Lucky Car Heaven",
+  "shortName": "Car Heaven",
+  "lang": "en-IN",
+  "locale": "en_IN",
+  "themeColor": "#ffffff",
+  "backgroundColor": "#ffffff",
+  "shareImageAlt": "Lucky Car Heaven, car accessories and PPF shop in Ambala",
+  "shopPhoto": "/images/shopfront.jpg",
+  "telephone": "+919896359009",
+  "address": {
+    "streetAddress": "872/1, Ambala-Hisar Road, Manav Chowk",
+    "addressLocality": "Ambala",
+    "addressRegion": "Haryana",
+    "postalCode": "134003",
+    "addressCountry": "IN"
+  },
+  "openingHours": "Mo-Su 10:00-20:30",
+  "sameAs": ["https://www.instagram.com/lucky_carheaven/"],
+  "verification": {
+    "google": "",
+    "bing": ""
+  },
+  "pages": {
+    "index.html": {
+      "path": "/",
+      "title": "Lucky Car Heaven | Car Accessories, Blaupunkt PPF & Coating in Ambala",
+      "description": "Car accessories, Blaupunkt PPF, ceramic and graphene coating and detailing at Manav Chowk, Ambala. Open all days 10 AM to 8:30 PM. Call 98963 59009."
+    },
+    "404.html": {
+      "noindex": true,
+      "title": "Page not found | Lucky Car Heaven",
+      "description": "This page does not exist. Go to the Lucky Car Heaven homepage for car accessories, PPF and coating in Ambala."
+    }
+  }
+}
