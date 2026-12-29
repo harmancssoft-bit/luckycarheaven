@@ -8,8 +8,9 @@ import { Reflector } from 'three/addons/objects/Reflector.js';
 
 const LIB = 'https://cdn.jsdelivr.net/npm/three@0.170.0/';
 const MODELS = 'https://raw.githubusercontent.com/mrdoob/three.js/r170/examples/models/gltf/';
-const END = 10.3;
-const SPEED = 1.3;   // how fast the welcome film runs
+const START = 1.4;   // skips most of the wait before the car moves
+const END = 9.8;
+const SPEED = 2.4;   // how fast the welcome film runs: about 3.5 seconds in all
 
 const $ = id => document.getElementById(id);
 const clamp = v => v < 0 ? 0 : v > 1 ? 1 : v;
@@ -264,10 +265,10 @@ function tick(now) {
   if (clock < END) raf = requestAnimationFrame(tick); else if (done) done();
 }
 function begin() {
-  cancelAnimationFrame(raf); clock = 0; last = 0; size();
+  cancelAnimationFrame(raf); clock = START; last = 0; size();
   [3.6, 6.8, 2, 0].forEach(frame);        // build every effect before the film starts, so none of them stalls it
   $('loading').hidden = true;
-  clearTimeout(limit); limit = setTimeout(() => { if (done) done(); }, 16000);   // the site always opens, however slow the phone
+  clearTimeout(limit); limit = setTimeout(() => { if (done) done(); }, 6000);    // the site always opens, however slow the phone
   raf = requestAnimationFrame(tick);
 }
 // once the site is open the 3D engine is switched off, so the page scrolls freely
@@ -279,7 +280,7 @@ function release() {
 addEventListener('resize', () => { if (ready && !$('intro').hidden) size(); });
 
 window.lchIntro = {
-  play(finish) { done = finish; clearTimeout(this.wait); if (ready) begin(); else this.wait = setTimeout(() => { if (!ready && done) done(); }, 9000); },
+  play(finish) { done = finish; clearTimeout(this.wait); if (ready) begin(); else this.wait = setTimeout(() => { if (!ready && done) done(); }, 3500); },
   stop() { cancelAnimationFrame(raf); clearTimeout(limit); clearTimeout(this.wait); done = null; setTimeout(release, 1000); },
   frame(t) { if (!ready) return false; cancelAnimationFrame(raf); $('loading').hidden = true; size(); frame(t); return true; }
 };
