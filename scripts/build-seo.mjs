@@ -1,4 +1,4 @@
-// Writes the head tags, structured data and web manifest from site.config.json.
+// Writes the head tags, structured data, web manifest, sitemap.xml and robots.txt from site.config.json.
 // Run after changing the config:  node scripts/build-seo.mjs   (then commit the result)
 import { readFileSync, writeFileSync } from 'node:fs';
 
@@ -103,3 +103,9 @@ write('site.webmanifest', JSON.stringify({
   icons: [icon(192), icon(512)],
 }, null, 2) + '\n');
 console.log('updated site.webmanifest');
+
+// Only pages that search engines may index go in the sitemap.
+const urls = Object.values(config.pages).filter((page) => !page.noindex).map((page) => `  <url><loc>${esc(abs(page.path))}</loc></url>`);
+write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`);
+write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${abs('/sitemap.xml')}\n`);
+console.log('updated sitemap.xml and robots.txt');
